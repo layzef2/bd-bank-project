@@ -1,8 +1,12 @@
-ALTER DATABASE loans_db SET search_path TO baf, public;
+SET search_path = baf, public;
 
 -- 1. Функция расчёта уровня риска заявителя
 CREATE OR REPLACE FUNCTION calculate_applicant_risk(p_applicant_id BIGINT)
-RETURNS VARCHAR(6) AS $$
+RETURNS VARCHAR(6)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = baf, public
+AS $$
 DECLARE
     v_income_quantile NUMERIC(5,4);
     v_annual_income   NUMERIC(15,2);
@@ -41,7 +45,7 @@ BEGIN
         RETURN 'LOW';
     END IF;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 -- 2. Триггер проверки лимита транзакции (<= 50% от годового дохода)
 CREATE OR REPLACE FUNCTION check_transaction_limit()
